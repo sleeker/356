@@ -1,7 +1,7 @@
 /*
    Shortened VW Beetle / Porsche 356 Aluminum Chassis
    Integrated with VW 4-Speed, Mopar 340 V8, Cradle, Rear Suspension,
-   AND High-Fidelity Porsche 356 Speedster Ghost Body
+   High-Fidelity Porsche 356 Speedster Ghost Body, and Interior Seats
    All dimensions in millimeters (mm)
 */
 
@@ -339,6 +339,48 @@ module speedster_porsche_356_body() {
 }
 
 // ==========================================
+// --- NEW: Speedster Interior Seats ---
+// ==========================================
+module speedster_seats() {
+    color("#C21807") { // Red leather tone matching reference image
+        for(side = [-1, 1]) {
+            // Straddling the center spine (Y = +/- 280), seated on the floorpans (Z=25)
+            translate([650, side * 280, 25]) {
+                // Bottom cushion
+                hull() {
+                    translate([-100, -180, 40]) sphere(d=50);
+                    translate([-100,  180, 40]) sphere(d=50);
+                    translate([ 100, -180, 60]) sphere(d=50); // Raised thigh support
+                    translate([ 100,  180, 60]) sphere(d=50);
+                }
+
+                // Seat backrest (with slight recline)
+                translate([-100, 0, 40]) rotate([0, -20, 0]) {
+                    hull() {
+                        translate([0, -180, 0]) sphere(d=50);
+                        translate([0,  180, 0]) sphere(d=50);
+                        translate([0, -120, 400]) sphere(d=50); // Tapering backrest
+                        translate([0,  120, 400]) sphere(d=50);
+                    }
+
+                    // Side bolsters for classic bucket look
+                    hull() {
+                        translate([0, 180, 0]) sphere(d=50);
+                        translate([50, 160, 200]) sphere(d=40);
+                        translate([0, 120, 400]) sphere(d=50);
+                    }
+                    hull() {
+                        translate([0, -180, 0]) sphere(d=50);
+                        translate([50, -160, 200]) sphere(d=40);
+                        translate([0, -120, 400]) sphere(d=50);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ==========================================
 // --- Aluminum Chassis Modules ---
 // ==========================================
 module alu_flat_floor() {
@@ -561,6 +603,7 @@ difference() {
 
 socket_through_bolts();
 translate([-frame_head_length, 0, spine_height/4]) vw_front_suspension();
+speedster_seats(); // Added Red Seats
 
 
 // --- POWERTRAIN, SUSPENSION, & CRADLE MOUNTING ---
