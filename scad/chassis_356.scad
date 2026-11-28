@@ -1,6 +1,7 @@
 /*
    Shortened VW Beetle / Porsche 356 Aluminum Chassis
    Integrated with VW 4-Speed, Mopar 340 V8, Cradle, and Orange Rear Suspension
+   Corrected Longitudinal Drivetrain Orientation
    All dimensions in millimeters (mm)
 */
 
@@ -171,7 +172,6 @@ module vw_rear_suspension() {
             }
 
             // 3. CV Axle Shafts
-            // Connects transaxle output flanges to the wheel hubs
             translate([axle_x, side * (150 + hub_y)/2, axle_z])
                 rotate([90, 0, 0]) cylinder(h=(hub_y - 150), d=28, center=true);
 
@@ -187,11 +187,11 @@ module vw_rear_suspension() {
             translate([axle_x, side * hub_y, axle_z]) {
                 rotate([90, 0, 0]) {
                     cylinder(h=rotor_thick, d=rotor_dia, center=true);
-                    translate([0, 0, side * 15]) cylinder(h=25, d=70, center=true); // Hub protrusion
+                    translate([0, 0, side * 15]) cylinder(h=25, d=70, center=true);
                 }
             }
 
-            // 5. Brake Calipers (Mounted on the rearward edge of the rotor)
+            // 5. Brake Calipers
             translate([axle_x + (rotor_dia/2 - 15), side * hub_y, axle_z]) {
                 cube([50, 45, 110], center=true);
             }
@@ -472,7 +472,6 @@ translate([-frame_head_length, 0, spine_height/4]) vw_front_suspension();
 
 
 // --- POWERTRAIN, SUSPENSION, & CRADLE MOUNTING ---
-// Transaxle bellhousing face offset to place axles accurately at pan_length + 380mm
 drivetrain_mount_x = pan_length + 560;
 drivetrain_mount_z = rear_torsion_dia/2 + 20;
 
@@ -481,8 +480,8 @@ engine_cradle();
 gold_bolts_and_hardware();
 
 translate([drivetrain_mount_x, 0, drivetrain_mount_z])
-// Adjusted rotation block to perfectly align lateral axles to chassis Y and engine rear to chassis X
-rotate([0, -90, -90])
+// RESTORED: Longitudinal mounting
+rotate([90, 0, 90])
 {
     // 1. VW 4-Speed Gearbox
     vw_4_speed_transaxle();
