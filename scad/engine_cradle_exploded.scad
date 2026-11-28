@@ -4,6 +4,8 @@
    All dimensions in millimeters (mm)
 */
 
+include <../workshop/scad-libs/workshop.scad>
+
 $fn = 60;
 
 // ==========================================
