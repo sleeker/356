@@ -1,7 +1,7 @@
 /*
    Shortened VW Beetle / Porsche 356 Aluminum Chassis
    Integrated with VW 4-Speed, Mopar 340 V8, Cradle, Rear Suspension,
-   AND High-Fidelity Factory-Datum Porsche 356 Ghost Body
+   AND High-Fidelity Porsche 356 Speedster Ghost Body
    All dimensions in millimeters (mm)
 */
 
@@ -246,34 +246,94 @@ module gold_bolts_and_hardware() {
 }
 
 // ==========================================
-// --- NEW: Improved High-Fidelity 356 Body ---
+// --- NEW: 356 Speedster Ghost Body ---
 // ==========================================
-module high_fidelity_porsche_356_body() {
-    // 1:1 Scale based on factory Porsche 356 dimensions, structured with a separate tub and greenhouse
-    color([0.5, 0.7, 0.9, 0.3]) {
-        difference() {
-            union() {
-                // LOWER TUB (Fenders, doors, and bumpers)
-                hull() {
-                    translate([-450, 0, 350]) scale([1, 1.5, 1]) sphere(d=500);  // Front bumper curve
-                    translate([500, 0, 450]) scale([1, 1.65, 1]) sphere(d=1000); // Front cabin width
-                    translate([1600, 0, 450]) scale([1, 1.65, 1]) sphere(d=1000); // Rear cabin width
-                    translate([2600, 0, 400]) scale([1, 1.4, 1]) sphere(d=600);  // Rear bumper curve
+module speedster_porsche_356_body() {
+    // 1:1 Scale based on factory Porsche 356 Speedster dimensions
+    color([0.65, 0.70, 0.75, 0.4]) {
+        union() {
+            difference() {
+                union() {
+                    // CENTRAL FUSELAGE
+                    hull() {
+                        translate([-700, 0, 350]) scale([1, 2.5, 1]) sphere(d=250);
+                        translate([-300, 0, 700]) scale([1, 2.5, 1]) sphere(d=300);
+                        translate([300, 0, 800]) scale([1, 3, 0.5]) sphere(d=350);
+                        translate([1500, 0, 800]) scale([1, 3, 0.5]) sphere(d=350);
+                        translate([2500, 0, 650]) scale([1, 2.5, 1]) sphere(d=300);
+                        translate([3000, 0, 450]) scale([1, 2, 1]) sphere(d=250);
+                    }
+
+                    // LEFT FENDER
+                    hull() {
+                        translate([-600, 650, 550]) sphere(d=250);
+                        translate([0, 780, 650]) sphere(d=200);
+                        translate([1050, 820, 650]) sphere(d=200);
+                        translate([2100, 780, 650]) sphere(d=200);
+                        translate([2900, 650, 550]) sphere(d=200);
+                    }
+
+                    // RIGHT FENDER
+                    hull() {
+                        translate([-600, -650, 550]) sphere(d=250);
+                        translate([0, -780, 650]) sphere(d=200);
+                        translate([1050, -820, 650]) sphere(d=200);
+                        translate([2100, -780, 650]) sphere(d=200);
+                        translate([2900, -650, 550]) sphere(d=200);
+                    }
+
+                    // HEADLIGHTS
+                    translate([-650, 600, 580]) sphere(d=260);
+                    translate([-650, -600, 580]) sphere(d=260);
+
+                    // BUMPERS
+                    hull() {
+                        translate([-750, 400, 300]) sphere(d=100);
+                        translate([-750, -400, 300]) sphere(d=100);
+                        translate([-700, 600, 300]) sphere(d=80);
+                        translate([-700, -600, 300]) sphere(d=80);
+                    }
                 }
-                // UPPER GREENHOUSE (Roofline and pillars)
+
+                // COCKPIT / OPEN TOP CUTOUT
                 hull() {
-                    translate([200, 0, 850]) scale([1, 1.2, 0.5]) sphere(d=800);  // Windshield base/cowl
-                    translate([900, 0, 1100]) scale([1, 1.1, 0.4]) sphere(d=1000); // Roof peak
-                    translate([1500, 0, 950]) scale([1, 1, 0.4]) sphere(d=800);   // Rear window slope
+                    translate([400, 500, 700]) sphere(d=200);
+                    translate([400, -500, 700]) sphere(d=200);
+                    translate([1600, 500, 700]) sphere(d=200);
+                    translate([1600, -500, 700]) sphere(d=200);
+
+                    translate([400, 500, 2000]) sphere(d=200);
+                    translate([400, -500, 2000]) sphere(d=200);
+                    translate([1600, 500, 2000]) sphere(d=200);
+                    translate([1600, -500, 2000]) sphere(d=200);
                 }
+
+                // HOLLOW INTERIOR (Engine Bay / Trunk)
+                hull() {
+                    translate([-600, 0, 350]) scale([1, 2, 1]) sphere(d=200);
+                    translate([-200, 0, 650]) scale([1, 2, 1]) sphere(d=250);
+                    translate([2500, 0, 600]) scale([1, 2, 1]) sphere(d=250);
+                    translate([2900, 0, 400]) scale([1, 1.5, 1]) sphere(d=200);
+                    translate([1000, 0, 350]) cube([3500, 1400, 300], center=true);
+                }
+
+                // WHEEL ARCH CUTOUTS
+                translate([0, 900, 310]) rotate([90, 0, 0]) cylinder(h=2000, d=680, center=true);
+                translate([2100, 900, 310]) rotate([90, 0, 0]) cylinder(h=2000, d=680, center=true);
+
+                // GROUND CLEARANCE CUT
+                translate([1000, 0, -200]) cube([6000, 3000, 600], center=true);
             }
 
-            // WHEEL ARCH CUTOUTS (Centered perfectly on 0 and 2100mm factory wheelbase)
-            translate([0, 900, 310]) rotate([90, 0, 0]) cylinder(h=2000, d=680, center=true);
-            translate([2100, 900, 310]) rotate([90, 0, 0]) cylinder(h=2000, d=680, center=true);
-
-            // GROUND CLEARANCE CUT
-            translate([1000, 0, -200]) cube([6000, 3000, 400], center=true);
+            // SPEEDSTER WINDSHIELD
+            color("Cyan", 0.6) {
+                hull() {
+                    translate([300, 550, 750]) sphere(d=40);
+                    translate([300, -550, 750]) sphere(d=40);
+                    translate([500, 450, 1000]) sphere(d=40);
+                    translate([500, -450, 1000]) sphere(d=40);
+                }
+            }
         }
     }
 }
@@ -449,7 +509,6 @@ module vw_front_suspension() {
 // --- Master Assembly & Automatic Body Scaling ---
 // ==========================================
 
-// Calculate body scaling to perfectly match custom chassis hubs
 cad_front_x = -225;
 cad_rear_x = pan_length + 380;
 cad_wheelbase = cad_rear_x - cad_front_x;
@@ -460,7 +519,7 @@ body_z_offset = front_hub_z - (310 * body_scale);
 
 translate([cad_front_x, 0, body_z_offset])
 scale([body_scale, body_scale, body_scale])
-high_fidelity_porsche_356_body();
+speedster_porsche_356_body();
 
 // Render Chassis
 difference() {
@@ -513,7 +572,6 @@ engine_cradle();
 gold_bolts_and_hardware();
 
 translate([drivetrain_mount_x, 0, drivetrain_mount_z])
-// RESTORED: Longitudinal mounting locked in.
 rotate([90, 0, 90])
 {
     // 1. VW 4-Speed Gearbox
