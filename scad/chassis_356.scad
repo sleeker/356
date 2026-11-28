@@ -1,6 +1,6 @@
 /*
    Shortened VW Beetle / Porsche 356 Aluminum Chassis
-   Integrated with VW 4-Speed, Mopar 340 V8, and Engine Cradle
+   Integrated with VW 4-Speed, Mopar 340 V8, Cradle, and Orange Rear Suspension
    All dimensions in millimeters (mm)
 */
 
@@ -94,30 +94,31 @@ module vw_4_speed_transaxle() {
         for (p = vw_holes) translate([p[0], p[1], -30]) cylinder(h=30, d=35);
         translate([vw_starter_offset[0], vw_starter_offset[1], -80]) cylinder(h=80, d=75);
         translate([0, 0, -350]) cylinder(h=310, d1=110, d2=330, $fn=12);
-        translate([0, 0, -180]) rotate([0, 90, 0]) cylinder(h=500, d=70, center=true);
+
+        // Output flanges
+        translate([0, 0, -180]) rotate([0, 90, 0]) cylinder(h=300, d=70, center=true);
+
+        // Nose Cone
         translate([0, 0, -420]) cylinder(h=70, d1=60, d2=110, $fn=8);
     }
 }
 
 module mopar_340_v8() {
     color("#F96400") { // Mopar Orange
-        // Rear mating block bosses
         for(p = mopar_holes) translate([p[0], p[1], 0]) cylinder(h=40, d=40);
 
-        // Dimensionally Accurate Main Crankcase (Length: 560mm)
+        // Engine Block
         translate([0, -60, 280]) cube([240, 180, 560], center=true);
-
-        // 90-degree Cylinder Banks
         translate([-90, 60, 280]) rotate([0, 0, 45]) cube([150, 150, 560], center=true);
         translate([90, 60, 280]) rotate([0, 0, -45]) cube([150, 150, 560], center=true);
 
-        // Deep Sump Oil Pan
+        // Oil Pan
         translate([0, -180, 300]) cube([200, 140, 400], center=true);
 
-        // Intake Manifold Base
+        // Intake
         translate([0, 140, 280]) cube([120, 50, 520], center=true);
 
-        // Water Pump / Front Cover Assembly
+        // Water Pump
         translate([0, -20, 590]) cube([180, 120, 60], center=true);
     }
 
@@ -125,30 +126,87 @@ module mopar_340_v8() {
     color("Silver") {
         translate([-160, 130, 280]) rotate([0, 0, 45]) cube([130, 60, 560], center=true);
         translate([160, 130, 280]) rotate([0, 0, -45]) cube([130, 60, 560], center=true);
-        // Air Cleaner
         translate([0, 250, 280]) cylinder(h=60, d=350, center=true);
     }
 
-    // Carburetor
     color("DimGray") translate([0, 190, 280]) cube([140, 80, 200], center=true);
-
-    // Front Crank Pulley
     color("#222222") translate([0, -90, 630]) cylinder(h=60, d=160);
 
-    // Engine Mount Bosses (Where Cradle Brackets Attach)
+    // Engine Mount Bosses
     color("DimGray") {
         translate([-120, -80, 280]) cube([20, 80, 100], center=true);
         translate([120, -80, 280]) cube([20, 80, 100], center=true);
     }
 }
 
+
+// ==========================================
+// --- Suspension Modules ---
+// ==========================================
+
+module vw_rear_suspension() {
+    color("#FFA500") { // Solid Orange
+        axle_x = pan_length + 380;
+        axle_z = rear_torsion_dia/2 + 20;
+        track_width = 1380;
+        hub_y = track_width / 2;
+        rotor_dia = 280;
+        rotor_thick = 12;
+
+        for(side = [-1, 1]) {
+            // 1. Spring Plates (Torsion tube to wheel hub)
+            hull() {
+                translate([pan_length, side * (rear_torsion_width/2 + 10), rear_torsion_dia/2])
+                    cube([40, 10, 80], center=true);
+                translate([axle_x, side * (hub_y - 45), axle_z])
+                    rotate([90, 0, 0]) cylinder(h=10, d=90, center=true);
+            }
+
+            // 2. Trailing/Diagonal Arms
+            hull() {
+                translate([pan_length, side * 150, rear_torsion_dia/2 - 30])
+                    rotate([0, 90, 0]) cylinder(h=50, d=40, center=true);
+                translate([axle_x, side * (hub_y - 45), axle_z])
+                    rotate([90, 0, 0]) cylinder(h=10, d=90, center=true);
+            }
+
+            // 3. CV Axle Shafts
+            // Connects transaxle output flanges to the wheel hubs
+            translate([axle_x, side * (150 + hub_y)/2, axle_z])
+                rotate([90, 0, 0]) cylinder(h=(hub_y - 150), d=28, center=true);
+
+            // Inner CV Boots
+            translate([axle_x, side * 150, axle_z])
+                rotate([90, 0, 0]) cylinder(h=40, d=85, center=true);
+
+            // Outer CV Boots
+            translate([axle_x, side * (hub_y - 50), axle_z])
+                rotate([90, 0, 0]) cylinder(h=40, d=85, center=true);
+
+            // 4. Brake Rotors
+            translate([axle_x, side * hub_y, axle_z]) {
+                rotate([90, 0, 0]) {
+                    cylinder(h=rotor_thick, d=rotor_dia, center=true);
+                    translate([0, 0, side * 15]) cylinder(h=25, d=70, center=true); // Hub protrusion
+                }
+            }
+
+            // 5. Brake Calipers (Mounted on the rearward edge of the rotor)
+            translate([axle_x + (rotor_dia/2 - 15), side * hub_y, axle_z]) {
+                cube([50, 45, 110], center=true);
+            }
+        }
+    }
+}
+
+
 // ==========================================
 // --- Engine Cradle & Mounts ---
 // ==========================================
 module engine_cradle() {
-    color("#111111") { // Black Powdercoat
+    color("#111111") {
         for(side = [-1, 1]) {
-            // Front Cradle Plates - Sandwich bolted directly behind the aluminum rear bearing caps
+            // Front Cradle Plates
             translate([pan_length + 30, side * (horn_inner_width/2 + 30), rear_torsion_dia/2]) {
                 difference() {
                     cube([20, 60, 160], center=true);
@@ -160,35 +218,31 @@ module engine_cradle() {
             // Vertical Drop Brace
             translate([pan_length + 30, side * (horn_inner_width/2 + 30), -12.5]) cube([20, 50, 75], center=true);
 
-            // Heavy Box-Tube Rails running rearward under the block
-            translate([pan_length + 420, side * (horn_inner_width/2 + 30), -50]) cube([800, 50, 50], center=true);
+            // Extended Box-Tube Rails
+            translate([pan_length + 460, side * (horn_inner_width/2 + 30), -50]) cube([900, 50, 50], center=true);
 
-            // Engine Mount Brackets rising up to meet the Mopar Bosses
-            // Mopar Bosses in Chassis Space: X=1889, Y=+/-130, Z=-22
+            // Engine Mount Brackets rising up to meet the Mopar Bosses at updated X=2069
             hull() {
-                translate([1889, side * (horn_inner_width/2 + 30), -50]) cube([100, 50, 50], center=true);
-                // The interface face rests perfectly against the engine boss at Y=130
-                translate([1889, side * 140, -22]) cube([80, 20, 100], center=true);
+                translate([2069, side * (horn_inner_width/2 + 30), -50]) cube([100, 50, 50], center=true);
+                translate([2069, side * 120, -22]) cube([80, 20, 100], center=true);
             }
         }
 
-        // High-strength Crossmembers
-        translate([2050, 0, -50]) cube([50, 365, 50], center=true);
-        translate([1650, 0, -50]) cube([50, 365, 50], center=true);
+        // Heavy Crossmembers
+        translate([2029, 0, -50]) cube([50, 365, 50], center=true);
+        translate([1629, 0, -50]) cube([50, 365, 50], center=true);
     }
 }
 
 module gold_bolts_and_hardware() {
     color("Gold") {
-        // Extended Clamp Bolts securing the Aluminum Upright + Bearing Cap + Black Engine Cradle Plate
         bolt_length = 110;
         for(side = [-1, 1]) {
-            // Center of the bolt stack is pan_length + 10
             translate([pan_length + 10, side * (horn_inner_width/2 + 30), rear_torsion_dia/2]) {
                 for(z = [55, -55]) {
                     translate([0, 0, z]) rotate([0, 90, 0]) cylinder(h=bolt_length, d=14, center=true);
-                    translate([-bolt_length/2, 0, z]) rotate([0, 90, 0]) cylinder(h=10, d=22, $fn=6, center=true); // Head
-                    translate([bolt_length/2, 0, z]) rotate([0, 90, 0]) cylinder(h=10, d=22, $fn=6, center=true);  // Nut
+                    translate([-bolt_length/2, 0, z]) rotate([0, 90, 0]) cylinder(h=10, d=22, $fn=6, center=true);
+                    translate([bolt_length/2, 0, z]) rotate([0, 90, 0]) cylinder(h=10, d=22, $fn=6, center=true);
                 }
             }
         }
@@ -197,9 +251,9 @@ module gold_bolts_and_hardware() {
         for(side = [-1, 1]) {
             for(x_off = [-20, 20]) {
                 for(z_off = [-25, 25]) {
-                    translate([1889 + x_off, side * 130, -22 + z_off]) rotate([90, 0, 0]) {
+                    translate([2069 + x_off, side * 110, -22 + z_off]) rotate([90, 0, 0]) {
                         cylinder(h=50, d=10, center=true);
-                        translate([0, 0, side * 22]) cylinder(h=6, d=16, $fn=6, center=true); // Outer head
+                        translate([0, 0, side * 22]) cylinder(h=6, d=16, $fn=6, center=true);
                     }
                 }
             }
@@ -378,7 +432,6 @@ module vw_front_suspension() {
 // ==========================================
 difference() {
     union() {
-        // Aluminum Chassis Components
         color("#E0E5E5") {
             alu_flat_floor();
             alu_boxed_spine();
@@ -392,7 +445,6 @@ difference() {
         color("#222222") front_frame_head();
     }
 
-    // Subtractions
     color("DimGray") {
         for (i = [0 : 8]) {
             t = i / 8;
@@ -412,23 +464,25 @@ difference() {
         translate([0, beam_bolt_spacing_y/2, -beam_bolt_spacing_z/2]) rotate([0, 90, 0]) cylinder(h = 150, d = 13, center = true);
         translate([0, -beam_bolt_spacing_y/2, -beam_bolt_spacing_z/2]) rotate([0, 90, 0]) cylinder(h = 150, d = 13, center = true);
     }
-    socket_through_bolts(); // Hollow out bolt holes
+    socket_through_bolts();
 }
 
 socket_through_bolts();
 translate([-frame_head_length, 0, spine_height/4]) vw_front_suspension();
 
 
-// --- POWERTRAIN & CRADLE MOUNTING ---
-drivetrain_mount_x = pan_length + 380;
+// --- POWERTRAIN, SUSPENSION, & CRADLE MOUNTING ---
+// Transaxle bellhousing face offset to place axles accurately at pan_length + 380mm
+drivetrain_mount_x = pan_length + 560;
 drivetrain_mount_z = rear_torsion_dia/2 + 20;
 
-// The New Engine Cradle Assembly
+vw_rear_suspension();
 engine_cradle();
 gold_bolts_and_hardware();
 
 translate([drivetrain_mount_x, 0, drivetrain_mount_z])
-rotate([90, 0, 90])
+// Adjusted rotation block to perfectly align lateral axles to chassis Y and engine rear to chassis X
+rotate([0, -90, -90])
 {
     // 1. VW 4-Speed Gearbox
     vw_4_speed_transaxle();
