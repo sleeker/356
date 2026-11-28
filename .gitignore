@@ -1,0 +1,18 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# OpenSCAD backups & temporary renders
+*.bak
+*.scad~
+*-backup-*.scad
+/tmp/
+*.tmp.stl
+*.tmp.dxf
+*.tmp.svg
+*.tmp.png
