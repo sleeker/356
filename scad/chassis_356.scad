@@ -1,6 +1,6 @@
 /*
    Shortened VW Beetle / Porsche 356 Aluminum Chassis
-   Integrated with VW 4-Speed, Mopar 340 V8, Cradle, and Orange Rear Suspension
+   Integrated with Detailed VW 4-Speed, Mopar 340 V8, Cradle, and Rear Suspension
    Corrected Longitudinal Drivetrain Orientation
    All dimensions in millimeters (mm)
 */
@@ -88,19 +88,48 @@ module adapter_plate() {
 
 module vw_4_speed_transaxle() {
     color("#C41E3A") {
+        // 1. Bellhousing
         difference() {
-            translate([0, 0, -40]) cylinder(h=40, d=330, center=false);
-            translate([0, 0, -41]) cylinder(h=42, d=280);
+            translate([0, 0, -60]) cylinder(h=60, d=330, center=false);
+            translate([0, 0, -61]) cylinder(h=62, d=280);
         }
         for (p = vw_holes) translate([p[0], p[1], -30]) cylinder(h=30, d=35);
-        translate([vw_starter_offset[0], vw_starter_offset[1], -80]) cylinder(h=80, d=75);
-        translate([0, 0, -350]) cylinder(h=310, d1=110, d2=330, $fn=12);
 
-        // Output flanges
-        translate([0, 0, -180]) rotate([0, 90, 0]) cylinder(h=300, d=70, center=true);
+        // 2. Starter Motor & Solenoid
+        translate([vw_starter_offset[0], vw_starter_offset[1], -130]) cylinder(h=110, d=75); // Main starter body
+        translate([vw_starter_offset[0] - 30, vw_starter_offset[1] + 30, -100]) cylinder(h=70, d=45); // Solenoid
 
-        // Nose Cone
-        translate([0, 0, -420]) cylinder(h=70, d1=60, d2=110, $fn=8);
+        // 3. Differential Housing (at Z = -180, intersecting axles)
+        translate([0, 0, -180]) rotate([0, 90, 0]) cylinder(h=180, d=230, center=true); // Diff carrier plates
+        hull() {
+            translate([0, 0, -180]) rotate([0, 90, 0]) cylinder(h=140, d=210, center=true);
+            translate([0, 0, -60]) cylinder(h=10, d=280); // Blend to bellhousing
+        }
+
+        // 4. Main Gear Housing (Forward of axle)
+        hull() {
+            translate([0, 0, -180]) rotate([0, 90, 0]) cylinder(h=140, d=190, center=true);
+            translate([0, 0, -350]) cube([110, 140, 20], center=true); // Blend to nose cone base
+        }
+
+        // Top & Bottom Casting Ribs for Main Case
+        for(x_off = [-40, 0, 40]) {
+            translate([x_off, 70, -260]) cube([10, 20, 160], center=true);
+            translate([x_off, -70, -260]) cube([10, 20, 160], center=true);
+        }
+
+        // 5. Output Flanges (CV Joint Mating Faces)
+        translate([0, 0, -180]) rotate([0, 90, 0]) {
+            cylinder(h=240, d=90, center=true);  // Flange face
+            cylinder(h=260, d=35, center=true);  // Inner stub axles
+        }
+
+        // 6. Nose Cone (Shift Housing)
+        translate([0, 0, -385]) cube([90, 110, 70], center=true); // Nose cone base
+        translate([0, 20, -450]) cylinder(h=70, d1=40, d2=70); // Shift rod housing
+
+        // 7. Forward Transmission Mount (Hockey Stick Mount)
+        translate([0, 0, -420]) cube([120, 40, 30], center=true);
     }
 }
 
@@ -155,7 +184,7 @@ module vw_rear_suspension() {
         rotor_thick = 12;
 
         for(side = [-1, 1]) {
-            // 1. Spring Plates (Torsion tube to wheel hub)
+            // 1. Spring Plates
             hull() {
                 translate([pan_length, side * (rear_torsion_width/2 + 10), rear_torsion_dia/2])
                     cube([40, 10, 80], center=true);
@@ -175,13 +204,9 @@ module vw_rear_suspension() {
             translate([axle_x, side * (150 + hub_y)/2, axle_z])
                 rotate([90, 0, 0]) cylinder(h=(hub_y - 150), d=28, center=true);
 
-            // Inner CV Boots
-            translate([axle_x, side * 150, axle_z])
-                rotate([90, 0, 0]) cylinder(h=40, d=85, center=true);
-
-            // Outer CV Boots
-            translate([axle_x, side * (hub_y - 50), axle_z])
-                rotate([90, 0, 0]) cylinder(h=40, d=85, center=true);
+            // Inner & Outer CV Boots
+            translate([axle_x, side * 150, axle_z]) rotate([90, 0, 0]) cylinder(h=40, d=85, center=true);
+            translate([axle_x, side * (hub_y - 50), axle_z]) rotate([90, 0, 0]) cylinder(h=40, d=85, center=true);
 
             // 4. Brake Rotors
             translate([axle_x, side * hub_y, axle_z]) {
@@ -480,7 +505,6 @@ engine_cradle();
 gold_bolts_and_hardware();
 
 translate([drivetrain_mount_x, 0, drivetrain_mount_z])
-// RESTORED: Longitudinal mounting
 rotate([90, 0, 90])
 {
     // 1. VW 4-Speed Gearbox
