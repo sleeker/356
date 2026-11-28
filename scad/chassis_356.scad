@@ -1,7 +1,7 @@
 /*
    Shortened VW Beetle / Porsche 356 Aluminum Chassis
-   Integrated with Detailed VW 4-Speed, Mopar 340 V8, Cradle, and Rear Suspension
-   Corrected Longitudinal Drivetrain Orientation
+   Integrated with VW 4-Speed, Mopar 340 V8, Cradle, Rear Suspension,
+   AND Transparent Porsche 356 Ghost Body
    All dimensions in millimeters (mm)
 */
 
@@ -88,47 +88,37 @@ module adapter_plate() {
 
 module vw_4_speed_transaxle() {
     color("#C41E3A") {
-        // 1. Bellhousing
         difference() {
             translate([0, 0, -60]) cylinder(h=60, d=330, center=false);
             translate([0, 0, -61]) cylinder(h=62, d=280);
         }
         for (p = vw_holes) translate([p[0], p[1], -30]) cylinder(h=30, d=35);
+        translate([vw_starter_offset[0], vw_starter_offset[1], -130]) cylinder(h=110, d=75);
+        translate([vw_starter_offset[0] - 30, vw_starter_offset[1] + 30, -100]) cylinder(h=70, d=45);
 
-        // 2. Starter Motor & Solenoid
-        translate([vw_starter_offset[0], vw_starter_offset[1], -130]) cylinder(h=110, d=75); // Main starter body
-        translate([vw_starter_offset[0] - 30, vw_starter_offset[1] + 30, -100]) cylinder(h=70, d=45); // Solenoid
-
-        // 3. Differential Housing (at Z = -180, intersecting axles)
-        translate([0, 0, -180]) rotate([0, 90, 0]) cylinder(h=180, d=230, center=true); // Diff carrier plates
+        translate([0, 0, -180]) rotate([0, 90, 0]) cylinder(h=180, d=230, center=true);
         hull() {
             translate([0, 0, -180]) rotate([0, 90, 0]) cylinder(h=140, d=210, center=true);
-            translate([0, 0, -60]) cylinder(h=10, d=280); // Blend to bellhousing
+            translate([0, 0, -60]) cylinder(h=10, d=280);
         }
 
-        // 4. Main Gear Housing (Forward of axle)
         hull() {
             translate([0, 0, -180]) rotate([0, 90, 0]) cylinder(h=140, d=190, center=true);
-            translate([0, 0, -350]) cube([110, 140, 20], center=true); // Blend to nose cone base
+            translate([0, 0, -350]) cube([110, 140, 20], center=true);
         }
 
-        // Top & Bottom Casting Ribs for Main Case
         for(x_off = [-40, 0, 40]) {
             translate([x_off, 70, -260]) cube([10, 20, 160], center=true);
             translate([x_off, -70, -260]) cube([10, 20, 160], center=true);
         }
 
-        // 5. Output Flanges (CV Joint Mating Faces)
         translate([0, 0, -180]) rotate([0, 90, 0]) {
-            cylinder(h=240, d=90, center=true);  // Flange face
-            cylinder(h=260, d=35, center=true);  // Inner stub axles
+            cylinder(h=240, d=90, center=true);
+            cylinder(h=260, d=35, center=true);
         }
 
-        // 6. Nose Cone (Shift Housing)
-        translate([0, 0, -385]) cube([90, 110, 70], center=true); // Nose cone base
-        translate([0, 20, -450]) cylinder(h=70, d1=40, d2=70); // Shift rod housing
-
-        // 7. Forward Transmission Mount (Hockey Stick Mount)
+        translate([0, 0, -385]) cube([90, 110, 70], center=true);
+        translate([0, 20, -450]) cylinder(h=70, d1=40, d2=70);
         translate([0, 0, -420]) cube([120, 40, 30], center=true);
     }
 }
@@ -137,22 +127,14 @@ module mopar_340_v8() {
     color("#F96400") { // Mopar Orange
         for(p = mopar_holes) translate([p[0], p[1], 0]) cylinder(h=40, d=40);
 
-        // Engine Block
         translate([0, -60, 280]) cube([240, 180, 560], center=true);
         translate([-90, 60, 280]) rotate([0, 0, 45]) cube([150, 150, 560], center=true);
         translate([90, 60, 280]) rotate([0, 0, -45]) cube([150, 150, 560], center=true);
-
-        // Oil Pan
         translate([0, -180, 300]) cube([200, 140, 400], center=true);
-
-        // Intake
         translate([0, 140, 280]) cube([120, 50, 520], center=true);
-
-        // Water Pump
         translate([0, -20, 590]) cube([180, 120, 60], center=true);
     }
 
-    // Valve Covers
     color("Silver") {
         translate([-160, 130, 280]) rotate([0, 0, 45]) cube([130, 60, 560], center=true);
         translate([160, 130, 280]) rotate([0, 0, -45]) cube([130, 60, 560], center=true);
@@ -162,7 +144,6 @@ module mopar_340_v8() {
     color("DimGray") translate([0, 190, 280]) cube([140, 80, 200], center=true);
     color("#222222") translate([0, -90, 630]) cylinder(h=60, d=160);
 
-    // Engine Mount Bosses
     color("DimGray") {
         translate([-120, -80, 280]) cube([20, 80, 100], center=true);
         translate([120, -80, 280]) cube([20, 80, 100], center=true);
@@ -175,7 +156,7 @@ module mopar_340_v8() {
 // ==========================================
 
 module vw_rear_suspension() {
-    color("#FFA500") { // Solid Orange
+    color("#FFA500") {
         axle_x = pan_length + 380;
         axle_z = rear_torsion_dia/2 + 20;
         track_width = 1380;
@@ -184,15 +165,12 @@ module vw_rear_suspension() {
         rotor_thick = 12;
 
         for(side = [-1, 1]) {
-            // 1. Spring Plates
             hull() {
                 translate([pan_length, side * (rear_torsion_width/2 + 10), rear_torsion_dia/2])
                     cube([40, 10, 80], center=true);
                 translate([axle_x, side * (hub_y - 45), axle_z])
                     rotate([90, 0, 0]) cylinder(h=10, d=90, center=true);
             }
-
-            // 2. Trailing/Diagonal Arms
             hull() {
                 translate([pan_length, side * 150, rear_torsion_dia/2 - 30])
                     rotate([0, 90, 0]) cylinder(h=50, d=40, center=true);
@@ -200,15 +178,10 @@ module vw_rear_suspension() {
                     rotate([90, 0, 0]) cylinder(h=10, d=90, center=true);
             }
 
-            // 3. CV Axle Shafts
-            translate([axle_x, side * (150 + hub_y)/2, axle_z])
-                rotate([90, 0, 0]) cylinder(h=(hub_y - 150), d=28, center=true);
-
-            // Inner & Outer CV Boots
+            translate([axle_x, side * (150 + hub_y)/2, axle_z]) rotate([90, 0, 0]) cylinder(h=(hub_y - 150), d=28, center=true);
             translate([axle_x, side * 150, axle_z]) rotate([90, 0, 0]) cylinder(h=40, d=85, center=true);
             translate([axle_x, side * (hub_y - 50), axle_z]) rotate([90, 0, 0]) cylinder(h=40, d=85, center=true);
 
-            // 4. Brake Rotors
             translate([axle_x, side * hub_y, axle_z]) {
                 rotate([90, 0, 0]) {
                     cylinder(h=rotor_thick, d=rotor_dia, center=true);
@@ -216,10 +189,7 @@ module vw_rear_suspension() {
                 }
             }
 
-            // 5. Brake Calipers
-            translate([axle_x + (rotor_dia/2 - 15), side * hub_y, axle_z]) {
-                cube([50, 45, 110], center=true);
-            }
+            translate([axle_x + (rotor_dia/2 - 15), side * hub_y, axle_z]) cube([50, 45, 110], center=true);
         }
     }
 }
@@ -231,7 +201,6 @@ module vw_rear_suspension() {
 module engine_cradle() {
     color("#111111") {
         for(side = [-1, 1]) {
-            // Front Cradle Plates
             translate([pan_length + 30, side * (horn_inner_width/2 + 30), rear_torsion_dia/2]) {
                 difference() {
                     cube([20, 60, 160], center=true);
@@ -240,20 +209,15 @@ module engine_cradle() {
                 }
             }
 
-            // Vertical Drop Brace
             translate([pan_length + 30, side * (horn_inner_width/2 + 30), -12.5]) cube([20, 50, 75], center=true);
-
-            // Extended Box-Tube Rails
             translate([pan_length + 460, side * (horn_inner_width/2 + 30), -50]) cube([900, 50, 50], center=true);
 
-            // Engine Mount Brackets rising up to meet the Mopar Bosses at updated X=2069
             hull() {
                 translate([2069, side * (horn_inner_width/2 + 30), -50]) cube([100, 50, 50], center=true);
                 translate([2069, side * 120, -22]) cube([80, 20, 100], center=true);
             }
         }
 
-        // Heavy Crossmembers
         translate([2029, 0, -50]) cube([50, 365, 50], center=true);
         translate([1629, 0, -50]) cube([50, 365, 50], center=true);
     }
@@ -271,8 +235,6 @@ module gold_bolts_and_hardware() {
                 }
             }
         }
-
-        // Cradle-to-Engine Mount Bolts
         for(side = [-1, 1]) {
             for(x_off = [-20, 20]) {
                 for(z_off = [-25, 25]) {
@@ -285,6 +247,7 @@ module gold_bolts_and_hardware() {
         }
     }
 }
+
 
 // ==========================================
 // --- Aluminum Chassis Modules ---
@@ -452,9 +415,58 @@ module vw_front_suspension() {
     }
 }
 
+
+// ==========================================
+// --- NEW: Transparent 356 Ghost Body ---
+// ==========================================
+module porsche_356_body() {
+    front_wheel_x = -225;
+    rear_wheel_x = pan_length + 380; // 1609
+
+    // Ghostly translucent silver-blue to reveal the chassis and engine packaging
+    color([0.5, 0.6, 0.7, 0.3]) {
+        difference() {
+            union() {
+                // Main central fuselage
+                hull() {
+                    translate([front_wheel_x - 500, 0, 350]) scale([1, 1.2, 0.6]) sphere(d=600); // Nose
+                    translate([front_wheel_x + 800, 0, 750]) scale([1.8, 1.2, 0.8]) sphere(d=1000); // Roof
+                    translate([rear_wheel_x + 500, 0, 450]) scale([1.3, 1.1, 0.6]) sphere(d=700); // Tail
+                }
+                // Left Fender Line
+                hull() {
+                    translate([front_wheel_x - 300, 700, 350]) scale([1.5, 0.3, 1]) sphere(d=600);
+                    translate([rear_wheel_x + 300, 750, 400]) scale([1.5, 0.3, 1]) sphere(d=650);
+                }
+                // Right Fender Line
+                hull() {
+                    translate([front_wheel_x - 300, -700, 350]) scale([1.5, 0.3, 1]) sphere(d=600);
+                    translate([rear_wheel_x + 300, -750, 400]) scale([1.5, 0.3, 1]) sphere(d=650);
+                }
+            }
+
+            // Wheel Arch Cutouts
+            translate([front_wheel_x, 800, 200]) rotate([90,0,0]) cylinder(h=400, d=700, center=true);
+            translate([front_wheel_x, -800, 200]) rotate([90,0,0]) cylinder(h=400, d=700, center=true);
+            translate([rear_wheel_x, 800, 200]) rotate([90,0,0]) cylinder(h=400, d=700, center=true);
+            translate([rear_wheel_x, -800, 200]) rotate([90,0,0]) cylinder(h=400, d=700, center=true);
+
+            // Hollow out the interior to clearly show the engine protruding
+            hull() {
+                translate([front_wheel_x - 450, 0, 350]) scale([1, 1.1, 0.5]) sphere(d=580);
+                translate([front_wheel_x + 800, 0, 750]) scale([1.7, 1.1, 0.7]) sphere(d=980);
+                translate([rear_wheel_x + 450, 0, 450]) scale([1.2, 1.0, 0.5]) sphere(d=680);
+            }
+        }
+    }
+}
+
+
 // ==========================================
 // --- Master Assembly ---
 // ==========================================
+porsche_356_body();
+
 difference() {
     union() {
         color("#E0E5E5") {
