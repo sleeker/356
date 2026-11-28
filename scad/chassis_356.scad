@@ -1,7 +1,7 @@
 /*
    Shortened VW Beetle / Porsche 356 Aluminum Chassis
    Integrated with VW 4-Speed, Mopar 340 V8, Cradle, Rear Suspension,
-   High-Fidelity Porsche 356 Speedster Ghost Body, and Interior Seats
+   Porsche 356 Speedster Ghost Body, and Correctly Oriented Seats w/ Tracks
    All dimensions in millimeters (mm)
 */
 
@@ -246,15 +246,13 @@ module gold_bolts_and_hardware() {
 }
 
 // ==========================================
-// --- NEW: 356 Speedster Ghost Body ---
+// --- 356 Speedster Ghost Body ---
 // ==========================================
 module speedster_porsche_356_body() {
-    // 1:1 Scale based on factory Porsche 356 Speedster dimensions
     color([0.65, 0.70, 0.75, 0.4]) {
         union() {
             difference() {
                 union() {
-                    // CENTRAL FUSELAGE
                     hull() {
                         translate([-700, 0, 350]) scale([1, 2.5, 1]) sphere(d=250);
                         translate([-300, 0, 700]) scale([1, 2.5, 1]) sphere(d=300);
@@ -263,8 +261,6 @@ module speedster_porsche_356_body() {
                         translate([2500, 0, 650]) scale([1, 2.5, 1]) sphere(d=300);
                         translate([3000, 0, 450]) scale([1, 2, 1]) sphere(d=250);
                     }
-
-                    // LEFT FENDER
                     hull() {
                         translate([-600, 650, 550]) sphere(d=250);
                         translate([0, 780, 650]) sphere(d=200);
@@ -272,8 +268,6 @@ module speedster_porsche_356_body() {
                         translate([2100, 780, 650]) sphere(d=200);
                         translate([2900, 650, 550]) sphere(d=200);
                     }
-
-                    // RIGHT FENDER
                     hull() {
                         translate([-600, -650, 550]) sphere(d=250);
                         translate([0, -780, 650]) sphere(d=200);
@@ -281,12 +275,8 @@ module speedster_porsche_356_body() {
                         translate([2100, -780, 650]) sphere(d=200);
                         translate([2900, -650, 550]) sphere(d=200);
                     }
-
-                    // HEADLIGHTS
                     translate([-650, 600, 580]) sphere(d=260);
                     translate([-650, -600, 580]) sphere(d=260);
-
-                    // BUMPERS
                     hull() {
                         translate([-750, 400, 300]) sphere(d=100);
                         translate([-750, -400, 300]) sphere(d=100);
@@ -294,21 +284,16 @@ module speedster_porsche_356_body() {
                         translate([-700, -600, 300]) sphere(d=80);
                     }
                 }
-
-                // COCKPIT / OPEN TOP CUTOUT
                 hull() {
                     translate([400, 500, 700]) sphere(d=200);
                     translate([400, -500, 700]) sphere(d=200);
                     translate([1600, 500, 700]) sphere(d=200);
                     translate([1600, -500, 700]) sphere(d=200);
-
                     translate([400, 500, 2000]) sphere(d=200);
                     translate([400, -500, 2000]) sphere(d=200);
                     translate([1600, 500, 2000]) sphere(d=200);
                     translate([1600, -500, 2000]) sphere(d=200);
                 }
-
-                // HOLLOW INTERIOR (Engine Bay / Trunk)
                 hull() {
                     translate([-600, 0, 350]) scale([1, 2, 1]) sphere(d=200);
                     translate([-200, 0, 650]) scale([1, 2, 1]) sphere(d=250);
@@ -316,16 +301,10 @@ module speedster_porsche_356_body() {
                     translate([2900, 0, 400]) scale([1, 1.5, 1]) sphere(d=200);
                     translate([1000, 0, 350]) cube([3500, 1400, 300], center=true);
                 }
-
-                // WHEEL ARCH CUTOUTS
                 translate([0, 900, 310]) rotate([90, 0, 0]) cylinder(h=2000, d=680, center=true);
                 translate([2100, 900, 310]) rotate([90, 0, 0]) cylinder(h=2000, d=680, center=true);
-
-                // GROUND CLEARANCE CUT
                 translate([1000, 0, -200]) cube([6000, 3000, 600], center=true);
             }
-
-            // SPEEDSTER WINDSHIELD
             color("Cyan", 0.6) {
                 hull() {
                     translate([300, 550, 750]) sphere(d=40);
@@ -339,39 +318,61 @@ module speedster_porsche_356_body() {
 }
 
 // ==========================================
-// --- NEW: Speedster Interior Seats ---
+// --- NEW: Forward-Facing Speedster Seats ---
 // ==========================================
 module speedster_seats() {
-    color("#C21807") { // Red leather tone matching reference image
-        for(side = [-1, 1]) {
-            // Straddling the center spine (Y = +/- 280), seated on the floorpans (Z=25)
-            translate([650, side * 280, 25]) {
+    seat_track_spacing = 400; // Standard VW track spacing
+    seat_x_center = 650;      // Straddling the center of the pan
+
+    for(side = [-1, 1]) {
+        seat_y_center = side * 280;
+
+        // 1. Seat Rails (Black)
+        color("#222222") {
+            translate([seat_x_center, seat_y_center - seat_track_spacing/2, 10]) cube([400, 30, 20], center=true);
+            translate([seat_x_center, seat_y_center + seat_track_spacing/2, 10]) cube([400, 30, 20], center=true);
+        }
+
+        // 2. Gold Seat Fasteners
+        color("Gold") {
+            for (bolt_x = [seat_x_center - 150, seat_x_center + 150]) {
+                for (bolt_y = [seat_y_center - seat_track_spacing/2, seat_y_center + seat_track_spacing/2]) {
+                    translate([bolt_x, bolt_y, 20]) cylinder(h=10, d=14, $fn=6); // Hex Head
+                    translate([bolt_x, bolt_y, -10]) cylinder(h=40, d=8, $fn=20); // Shank
+                }
+            }
+        }
+
+        // 3. Red Leather Seats (Oriented facing the front / -X direction)
+        color("#C21807") {
+            translate([seat_x_center, seat_y_center, 30]) {
+
                 // Bottom cushion
                 hull() {
-                    translate([-100, -180, 40]) sphere(d=50);
-                    translate([-100,  180, 40]) sphere(d=50);
-                    translate([ 100, -180, 60]) sphere(d=50); // Raised thigh support
-                    translate([ 100,  180, 60]) sphere(d=50);
+                    translate([ 100, -180, 40]) sphere(d=50); // Rear (Backrest base)
+                    translate([ 100,  180, 40]) sphere(d=50);
+                    translate([-100, -180, 60]) sphere(d=50); // Front (Raised thigh support)
+                    translate([-100,  180, 60]) sphere(d=50);
                 }
 
-                // Seat backrest (with slight recline)
-                translate([-100, 0, 40]) rotate([0, -20, 0]) {
+                // Seat backrest (Reclining backwards / towards +X)
+                translate([100, 0, 40]) rotate([0, 20, 0]) {
                     hull() {
                         translate([0, -180, 0]) sphere(d=50);
                         translate([0,  180, 0]) sphere(d=50);
-                        translate([0, -120, 400]) sphere(d=50); // Tapering backrest
+                        translate([0, -120, 400]) sphere(d=50); // Tapering backrest top
                         translate([0,  120, 400]) sphere(d=50);
                     }
 
-                    // Side bolsters for classic bucket look
+                    // Side bolsters wrapping forward (towards -X)
                     hull() {
                         translate([0, 180, 0]) sphere(d=50);
-                        translate([50, 160, 200]) sphere(d=40);
+                        translate([-50, 160, 200]) sphere(d=40);
                         translate([0, 120, 400]) sphere(d=50);
                     }
                     hull() {
                         translate([0, -180, 0]) sphere(d=50);
-                        translate([50, -160, 200]) sphere(d=40);
+                        translate([-50, -160, 200]) sphere(d=40);
                         translate([0, -120, 400]) sphere(d=50);
                     }
                 }
@@ -579,6 +580,7 @@ difference() {
         color("#222222") front_frame_head();
     }
 
+    // Perimeter Body Holes
     color("DimGray") {
         for (i = [0 : 8]) {
             t = i / 8;
@@ -592,18 +594,35 @@ difference() {
             translate([x, -(pan_width_front/2) + 15, 0]) cylinder(h = 150, d = 9, $fn=16, center=true);
         }
     }
+
+    // Front Beam Holes
     color("DimGray") translate([-frame_head_length, 0, spine_height/4]) {
         translate([0, beam_bolt_spacing_y/2, beam_bolt_spacing_z/2]) rotate([0, 90, 0]) cylinder(h = 150, d = 13, center = true);
         translate([0, -beam_bolt_spacing_y/2, beam_bolt_spacing_z/2]) rotate([0, 90, 0]) cylinder(h = 150, d = 13, center = true);
         translate([0, beam_bolt_spacing_y/2, -beam_bolt_spacing_z/2]) rotate([0, 90, 0]) cylinder(h = 150, d = 13, center = true);
         translate([0, -beam_bolt_spacing_y/2, -beam_bolt_spacing_z/2]) rotate([0, 90, 0]) cylinder(h = 150, d = 13, center = true);
     }
+
+    // ** NEW: Cut Seat Track Locating Holes through floorpan **
+    color("DimGray") {
+        seat_track_spacing = 400;
+        seat_x_center = 650;
+        for(side = [-1, 1]) {
+            seat_y_center = side * 280;
+            for (bolt_x = [seat_x_center - 150, seat_x_center + 150]) {
+                for (bolt_y = [seat_y_center - seat_track_spacing/2, seat_y_center + seat_track_spacing/2]) {
+                    translate([bolt_x, bolt_y, 0]) cylinder(h = 150, d = 9, $fn=16, center=true);
+                }
+            }
+        }
+    }
+
     socket_through_bolts();
 }
 
 socket_through_bolts();
 translate([-frame_head_length, 0, spine_height/4]) vw_front_suspension();
-speedster_seats(); // Added Red Seats
+speedster_seats(); // Forward facing red bucket seats
 
 
 // --- POWERTRAIN, SUSPENSION, & CRADLE MOUNTING ---
